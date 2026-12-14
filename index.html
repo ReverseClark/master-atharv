@@ -1,0 +1,998 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MASTER ATHARV OS 3.0</title>
+
+<style>
+:root {
+    --blue: #00eaff;
+    --purple: #a855f7;
+    --bg: #050509;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--bg);
+    color: white;
+    font-family: Arial, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+}
+
+button, input {
+    font-family: inherit;
+}
+
+/* BACKGROUND */
+
+#space {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(circle at 20% 30%, #40007055, transparent 40%),
+        radial-gradient(circle at 80% 70%, #003d5555, transparent 40%),
+        #050509;
+}
+
+/* BOOT SCREEN */
+
+#boot {
+    position: fixed;
+    inset: 0;
+    background: #050509;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.boot-logo {
+    font-size: clamp(35px, 8vw, 75px);
+    font-weight: 900;
+    color: var(--blue);
+    text-shadow: 0 0 30px var(--blue);
+    letter-spacing: 5px;
+}
+
+.boot-text {
+    margin: 20px;
+    color: #aaa;
+    letter-spacing: 4px;
+    font-size: 12px;
+}
+
+.loader {
+    width: 220px;
+    height: 4px;
+    background: #222;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.loader span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg,var(--blue),var(--purple));
+    animation: loading 3s forwards;
+}
+
+@keyframes loading {
+    to { width: 100%; }
+}
+
+/* LOGIN */
+
+#login {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    background: #050509dd;
+    backdrop-filter: blur(15px);
+}
+
+.login-box {
+    width: min(90%, 370px);
+    padding: 40px 30px;
+    background: #10101c;
+    border: 1px solid var(--purple);
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 40px #7000ff55;
+}
+
+.login-box h1 {
+    color: var(--blue);
+    margin-bottom: 15px;
+}
+
+.login-box p {
+    color: #888;
+    margin-bottom: 25px;
+}
+
+.login-box input {
+    width: 100%;
+    padding: 14px;
+    background: #050509;
+    border: 1px solid #444;
+    color: white;
+    outline: none;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+/* BUTTON */
+
+.btn {
+    padding: 12px 22px;
+    background: transparent;
+    border: 1px solid var(--blue);
+    color: var(--blue);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.btn:hover {
+    background: var(--blue);
+    color: black;
+    box-shadow: 0 0 20px var(--blue);
+}
+
+/* DESKTOP */
+
+#desktop {
+    display: none;
+    height: 100vh;
+    position: relative;
+}
+
+.topbar {
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    background: #080812aa;
+    border-bottom: 1px solid #ffffff15;
+    backdrop-filter: blur(15px);
+}
+
+.brand {
+    color: var(--blue);
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+#icons {
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 15px;
+    height: calc(100vh - 110px);
+}
+
+.desktop-icon {
+    width: 100px;
+    height: 95px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    transition: .2s;
+}
+
+.desktop-icon:hover {
+    background: #ffffff12;
+    border-color: #00eaff55;
+}
+
+.desktop-icon .emoji {
+    font-size: 32px;
+}
+
+.desktop-icon span:last-child {
+    font-size: 12px;
+    color: #ccc;
+}
+
+/* WINDOW */
+
+.window {
+    position: absolute;
+    display: none;
+    top: 18%;
+    left: 25%;
+    width: min(90%, 560px);
+    max-height: 65vh;
+    overflow: auto;
+    background: #10101fee;
+    border: 1px solid var(--purple);
+    border-radius: 13px;
+    box-shadow: 0 0 40px #7000ff55;
+    z-index: 5;
+}
+
+.window.active {
+    display: block;
+}
+
+.window-header {
+    padding: 15px;
+    background: #1b1730;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--blue);
+    position: sticky;
+    top: 0;
+}
+
+.window-content {
+    padding: 25px;
+}
+
+.close {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.window-content p {
+    color: #aaa;
+    line-height: 2;
+}
+
+.window-content button {
+    margin: 7px;
+}
+
+.window-content input {
+    background: #050509;
+    color: white;
+    padding: 12px;
+    border: 1px solid var(--blue);
+    border-radius: 6px;
+    max-width: 100%;
+}
+
+/* TERMINAL */
+
+#terminalOutput {
+    min-height: 150px;
+    max-height: 250px;
+    overflow: auto;
+    color: #00ff9d;
+    font-family: monospace;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+.terminal-input {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.terminal-input input {
+    flex: 1;
+    min-width: 0;
+}
+
+/* TASKBAR */
+
+.taskbar {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    background: #080812ed;
+    backdrop-filter: blur(20px);
+    border-top: 1px solid #ffffff22;
+}
+
+.task-left {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.start-btn {
+    background: #171727;
+    color: var(--blue);
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+}
+
+.clock {
+    text-align: right;
+    color: var(--blue);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* START MENU */
+
+#startMenu {
+    display: none;
+    position: absolute;
+    bottom: 70px;
+    left: 15px;
+    width: 270px;
+    padding: 22px;
+    background: #11111fee;
+    border: 1px solid var(--purple);
+    border-radius: 15px;
+    z-index: 20;
+}
+
+#startMenu.active {
+    display: block;
+}
+
+#startMenu h2 {
+    color: var(--blue);
+    margin-bottom: 15px;
+}
+
+#startMenu button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0;
+    background: #ffffff09;
+    border: 1px solid #ffffff15;
+    color: white;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+#startMenu button:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+}
+
+/* LOCK SCREEN */
+
+#lockScreen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #050509f5;
+    z-index: 80;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+}
+
+#lockScreen h1 {
+    color: var(--blue);
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+/* TOAST */
+
+#toast {
+    display: none;
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    background: #121222;
+    border: 1px solid var(--blue);
+    padding: 15px 20px;
+    border-radius: 10px;
+    z-index: 90;
+    box-shadow: 0 0 20px #00eaff44;
+}
+
+@media(max-width:600px) {
+    #icons {
+        gap: 5px;
+        padding: 12px;
+    }
+
+    .desktop-icon {
+        width: 75px;
+    }
+
+    .window {
+        left: 5%;
+        width: 90%;
+    }
+
+    .brand {
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div id="space"></div>
+
+<!-- BOOT -->
+
+<div id="boot">
+    <div class="boot-logo">MASTER ATHARV</div>
+    <div class="boot-text">INITIALIZING DIGITAL UNIVERSE...</div>
+    <div class="loader"><span></span></div>
+</div>
+
+<!-- LOGIN -->
+
+<div id="login">
+    <div class="login-box">
+        <h1>👑 MASTER ATHARV</h1>
+        <p>YOUR DIGITAL UNIVERSE AWAITS</p>
+
+        <input id="username" placeholder="Enter your name" maxlength="30">
+
+        <button class="btn" onclick="login()">
+            ENTER SYSTEM ⚡
+        </button>
+    </div>
+</div>
+
+<!-- DESKTOP -->
+
+<div id="desktop">
+
+    <div class="topbar">
+        <div class="brand">MASTER ATHARV OS 3.0</div>
+        <div id="topStatus">● ONLINE</div>
+    </div>
+
+    <!-- ICONS -->
+
+    <div id="icons">
+
+        <div class="desktop-icon" draggable="true"
+        onclick="openWindow('about')">
+            <span class="emoji">👑</span>
+            <span>About Me</span>
+        </div>
+
+        <div class="desktop-icon" draggable="true"
+        onclick="openWindow('system')">
+            <span class="emoji">💻</span>
+            <span>System</span>
+        </div>
+
+        <div class="desktop-icon" draggable="true"
+        onclick="openWindow('terminal')">
+            <span class="emoji">⌨️</span>
+            <span>Terminal</span>
+        </div>
+
+        <div class="desktop-icon" draggable="true"
+        onclick="openWindow('settings')">
+            <span class="emoji">⚙️</span>
+            <span>Settings</span>
+        </div>
+
+        <div class="desktop-icon" draggable="true"
+        onclick="openWindow('music')">
+            <span class="emoji">🎵</span>
+            <span>Music</span>
+        </div>
+
+        <div class="desktop-icon" draggable="true"
+        onclick="openWindow('notes')">
+            <span class="emoji">📝</span>
+            <span>Notes</span>
+        </div>
+
+    </div>
+
+    <!-- ABOUT -->
+
+    <div class="window" id="about">
+        <div class="window-header">
+            ABOUT MASTER ATHARV
+            <button class="close" onclick="closeWindows()">×</button>
+        </div>
+
+        <div class="window-content">
+            <h2 style="color:var(--blue)">THE CREATOR 👑</h2>
+            <br>
+            <p>Welcome to my digital universe.</p>
+            <p>Independent mindset. Unique identity.</p>
+            <p>Built different. Beyond limits.</p>
+        </div>
+    </div>
+
+    <!-- SYSTEM -->
+
+    <div class="window" id="system">
+        <div class="window-header">
+            SYSTEM INFORMATION
+            <button class="close" onclick="closeWindows()">×</button>
+        </div>
+
+        <div class="window-content">
+            <p id="systemInfo"></p>
+            <p id="screenInfo"></p>
+            <p id="browserInfo"></p>
+            <p>OS VERSION: MASTER ATHARV 3.0</p>
+        </div>
+    </div>
+
+    <!-- TERMINAL -->
+
+    <div class="window" id="terminal">
+        <div class="window-header">
+            MASTER TERMINAL
+            <button class="close" onclick="closeWindows()">×</button>
+        </div>
+
+        <div class="window-content">
+            <div id="terminalOutput">
+MASTER ATHARV TERMINAL v3.0
+Type help to see commands.
+            </div>
+
+            <div class="terminal-input">
+                <input id="terminalInput"
+                placeholder="Enter command..."
+                onkeydown="if(event.key==='Enter') runCommand()">
+
+                <button class="btn" onclick="runCommand()">RUN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS -->
+
+    <div class="window" id="settings">
+        <div class="window-header">
+            SETTINGS
+            <button class="close" onclick="closeWindows()">×</button>
+        </div>
+
+        <div class="window-content">
+            <h3>CHANGE THEME</h3>
+            <br>
+
+            <button class="btn" onclick="changeTheme('#00eaff','#a855f7')">
+                DEFAULT
+            </button>
+
+            <button class="btn" onclick="changeTheme('#00ff88','#0088ff')">
+                MATRIX
+            </button>
+
+            <button class="btn" onclick="changeTheme('#ff00aa','#8000ff')">
+                PINK
+            </button>
+
+            <button class="btn" onclick="changeTheme('#ffffff','#888888')">
+                WHITE
+            </button>
+
+            <br><br>
+
+            <button class="btn" onclick="lockSystem()">
+                🔒 LOCK SYSTEM
+            </button>
+        </div>
+    </div>
+
+    <!-- MUSIC -->
+
+    <div class="window" id="music">
+        <div class="window-header">
+            MUSIC PLAYER
+            <button class="close" onclick="closeWindows()">×</button>
+        </div>
+
+        <div class="window-content">
+            <h2 style="color:var(--blue)">🎵 YOUR MUSIC</h2>
+            <br>
+            <input type="file" id="musicFile" accept="audio/*">
+            <br><br>
+            <audio id="audioPlayer" controls style="width:100%"></audio>
+            <p>Choose an audio file from your device.</p>
+        </div>
+    </div>
+
+    <!-- NOTES -->
+
+    <div class="window" id="notes">
+        <div class="window-header">
+            NOTES
+            <button class="close" onclick="closeWindows()">×</button>
+        </div>
+
+        <div class="window-content">
+            <textarea id="noteText"
+            placeholder="Write your notes..."
+            style="width:100%;height:180px;background:#050509;color:white;border:1px solid var(--blue);padding:12px;border-radius:8px"></textarea>
+
+            <br><br>
+
+            <button class="btn" onclick="saveNotes()">SAVE NOTES</button>
+        </div>
+    </div>
+
+    <!-- START MENU -->
+
+    <div id="startMenu">
+        <h2>👑 MASTER MENU</h2>
+
+        <button onclick="openWindow('about')">👑 About Me</button>
+        <button onclick="openWindow('system')">💻 System</button>
+        <button onclick="openWindow('terminal')">⌨️ Terminal</button>
+        <button onclick="openWindow('settings')">⚙️ Settings</button>
+        <button onclick="openWindow('music')">🎵 Music</button>
+        <button onclick="openWindow('notes')">📝 Notes</button>
+        <button onclick="lockSystem()">🔒 Lock</button>
+    </div>
+
+    <!-- TASKBAR -->
+
+    <div class="taskbar">
+
+        <div class="task-left">
+            <button class="start-btn" onclick="toggleStart()">
+                ⊞ START
+            </button>
+
+            <span style="color:var(--purple)">
+                ⚡ MASTER
+            </span>
+        </div>
+
+        <div class="clock">
+            <div id="clock">00:00:00</div>
+            <div id="date">Loading...</div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- LOCK SCREEN -->
+
+<div id="lockScreen">
+    <h1>MASTER ATHARV 👑</h1>
+    <p>SYSTEM LOCKED</p>
+    <br>
+    <button class="btn" onclick="unlockSystem()">UNLOCK SYSTEM</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+/* BOOT */
+
+setTimeout(() => {
+    document.getElementById("boot").style.display = "none";
+    document.getElementById("login").style.display = "flex";
+}, 3200);
+
+
+/* LOGIN */
+
+function login() {
+
+    const name = document.getElementById("username").value.trim();
+
+    if(!name) {
+        notify("PLEASE ENTER YOUR NAME");
+        return;
+    }
+
+    localStorage.setItem("masterUser", name);
+
+    document.getElementById("login").style.display = "none";
+    document.getElementById("desktop").style.display = "block";
+
+    notify("WELCOME " + name.toUpperCase() + " ⚡");
+}
+
+
+/* WINDOW MANAGEMENT */
+
+function openWindow(id) {
+
+    closeWindows();
+
+    document.getElementById(id).classList.add("active");
+
+    document.getElementById("startMenu").classList.remove("active");
+
+}
+
+function closeWindows() {
+
+    document.querySelectorAll(".window")
+    .forEach(w => w.classList.remove("active"));
+
+}
+
+
+/* START MENU */
+
+function toggleStart() {
+
+    document.getElementById("startMenu")
+    .classList.toggle("active");
+
+}
+
+
+/* CLOCK */
+
+function updateClock() {
+
+    const now = new Date();
+
+    document.getElementById("clock").innerText =
+        now.toLocaleTimeString();
+
+    document.getElementById("date").innerText =
+        now.toLocaleDateString();
+
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+
+/* NOTIFICATIONS */
+
+function notify(message) {
+
+    const toast = document.getElementById("toast");
+
+    toast.innerText = message;
+    toast.style.display = "block";
+
+    setTimeout(() => {
+        toast.style.display = "none";
+    },3000);
+
+}
+
+
+/* TERMINAL */
+
+function runCommand() {
+
+    const input = document.getElementById("terminalInput");
+    const output = document.getElementById("terminalOutput");
+
+    const command = input.value.trim().toLowerCase();
+
+    if(!command) return;
+
+    let result = "";
+
+    switch(command) {
+
+        case "help":
+            result = "AVAILABLE COMMANDS:\nhelp\nabout\ntime\ndate\nstatus\nclear\nversion";
+            break;
+
+        case "about":
+            result = "MASTER ATHARV DIGITAL UNIVERSE.";
+            break;
+
+        case "time":
+            result = new Date().toLocaleTimeString();
+            break;
+
+        case "date":
+            result = new Date().toDateString();
+            break;
+
+        case "status":
+            result = "SYSTEM ONLINE ⚡";
+            break;
+
+        case "version":
+            result = "MASTER ATHARV OS 3.0";
+            break;
+
+        case "clear":
+            output.innerText = "";
+            input.value = "";
+            return;
+
+        default:
+            result = "UNKNOWN COMMAND. TYPE help.";
+    }
+
+    output.innerText += "\n\n> " + command + "\n" + result;
+
+    output.scrollTop = output.scrollHeight;
+
+    input.value = "";
+
+}
+
+
+/* SECRET TERMINAL SHORTCUT */
+
+document.addEventListener("keydown", function(e) {
+
+    if(e.ctrlKey && e.altKey && e.key.toLowerCase() === "t") {
+
+        e.preventDefault();
+
+        openWindow("terminal");
+
+    }
+
+    if(e.key === "Escape") {
+        closeWindows();
+        document.getElementById("startMenu").classList.remove("active");
+    }
+
+});
+
+
+/* THEME */
+
+function changeTheme(blue,purple) {
+
+    document.documentElement.style.setProperty("--blue",blue);
+    document.documentElement.style.setProperty("--purple",purple);
+
+    notify("THEME UPDATED ⚡");
+
+}
+
+
+/* LOCK SYSTEM */
+
+function lockSystem() {
+
+    closeWindows();
+
+    document.getElementById("startMenu").classList.remove("active");
+
+    document.getElementById("lockScreen").style.display = "flex";
+
+}
+
+function unlockSystem() {
+
+    document.getElementById("lockScreen").style.display = "none";
+
+    notify("WELCOME BACK 👑");
+
+}
+
+
+/* SYSTEM INFORMATION */
+
+document.getElementById("systemInfo").innerText =
+    "PLATFORM: " + navigator.platform;
+
+document.getElementById("screenInfo").innerText =
+    "SCREEN: " + screen.width + " × " + screen.height;
+
+document.getElementById("browserInfo").innerText =
+    "BROWSER: " + navigator.userAgent;
+
+
+/* MUSIC PLAYER */
+
+document.getElementById("musicFile").addEventListener("change",function() {
+
+    const file = this.files[0];
+
+    if(file) {
+
+        const url = URL.createObjectURL(file);
+
+        document.getElementById("audioPlayer").src = url;
+
+        notify("MUSIC LOADED 🎵");
+
+    }
+
+});
+
+
+/* NOTES */
+
+document.getElementById("noteText").value =
+    localStorage.getItem("masterNotes") || "";
+
+function saveNotes() {
+
+    localStorage.setItem(
+        "masterNotes",
+        document.getElementById("noteText").value
+    );
+
+    notify("NOTES SAVED SUCCESSFULLY 📝");
+
+}
+
+
+/* DRAGGABLE ICONS */
+
+let dragged = null;
+
+document.querySelectorAll(".desktop-icon").forEach(icon => {
+
+    icon.addEventListener("dragstart", () => {
+        dragged = icon;
+        setTimeout(() => icon.style.opacity = ".4",0);
+    });
+
+    icon.addEventListener("dragend", () => {
+        icon.style.opacity = "1";
+        dragged = null;
+    });
+
+    icon.addEventListener("dragover", e => e.preventDefault());
+
+    icon.addEventListener("drop", e => {
+
+        e.preventDefault();
+
+        if(dragged && dragged !== icon) {
+
+            const parent = icon.parentNode;
+
+            const children = [...parent.children];
+
+            const a = children.indexOf(dragged);
+            const b = children.indexOf(icon);
+
+            if(a < b) {
+                parent.insertBefore(dragged,icon.nextSibling);
+            } else {
+                parent.insertBefore(dragged,icon);
+            }
+
+        }
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>
+```
